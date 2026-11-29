@@ -24,4 +24,24 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream https://github.com/flecke-m/ha-addons.git
           git fetch upstream main
-          git merge upstream/main --no-edit
+          git merge upstream/main -X theirs --no-edit
+
+      - name: Apply can1 configuration
+        run: |
+          yq -i '
+            .name = "Open3E Vitocal (can1)" |
+            .slug = "open3e_vitocal" |
+            .url = "https://github.com/TheBoxHA/ha-addons/tree/main/open3e" |
+            .options.configurations.can = "can1" |
+            .options.configurations.Listen_Topic = "open3e_vitocal/cmnd" |
+            .options.configurations.Server_Topic = "open3e_vitocal" |
+            .options.configurations.MQTT_ClientID = "open3e_vitocal"
+          ' open3e/config.yaml
+
+      - name: Commit and push changes
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git add open3e/config.yaml
+            git commit -m "Apply can1 configuration after upstream sync"
+          fi
+          git push origin main
