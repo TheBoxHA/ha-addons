@@ -26,7 +26,7 @@ jobs:
           git fetch upstream main
           git merge upstream/main -X theirs --no-edit
 
-      - name: Apply can1 configuration
+      - name: Apply can1 configuration and repository metadata
         run: |
           yq -i '
             .name = "Open3E Vitocal (can1)" |
@@ -38,10 +38,18 @@ jobs:
             .options.configurations.MQTT_ClientID = "open3e_vitocal"
           ' open3e/config.yaml
 
+          cat << 'EOF' > repository.json
+          {
+            "name": "TheBoxHA Open3E Add-ons (can1)",
+            "url": "https://github.com/TheBoxHA/ha-addons",
+            "maintainer": "TheBoxHA"
+          }
+          EOF
+
       - name: Commit and push changes
         run: |
           if [ -n "$(git status --porcelain)" ]; then
-            git add open3e/config.yaml
+            git add open3e/config.yaml repository.json
             git commit -m "Apply can1 configuration after upstream sync"
           fi
           git push origin main
