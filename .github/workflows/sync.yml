@@ -31,6 +31,7 @@ jobs:
       - name: Apply can1 configuration and repository metadata
         run: |
           yq -i '
+            select(di == 0) |
             .name = "Open3E Vitocal (can1)" |
             .slug = "open3e_vitocal" |
             .url = "https://github.com/TheBoxHA/ha-addons/tree/main/open3e" |
